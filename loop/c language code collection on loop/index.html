@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Code Viewer with Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PrismJS Theme for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple scrollbar styling for a better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        .code-area {
+            background-color: #111827; /* Darker gray for code block */
+        }
+
+        /* Override Prism's default background to match our theme */
+        pre[class*="language-"] {
+            background: #111827 !important;
+            border-radius: 0 0 0.75rem 0.75rem; /* Match our rounded-b-xl */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 antialiased">
+
+    <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-4xl mx-auto">
+            
+            <!-- Header -->
+            <header class="mb-6">
+                <h1 class="text-3xl sm:text-4xl font-bold text-center text-white mb-2">C Language Code Collection on Loop</h1>
+                <p class="text-center text-gray-400">Select a file from the dropdown to view its content and sample result.</p>
+            </header>
+
+            <!-- File Selector -->
+            <div class="mb-4">
+                <select id="fileSelector" class="w-full p-3 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+
+            <!-- Code Viewer -->
+            <div class="relative rounded-xl shadow-2xl">
+                <div class="bg-gray-800 text-white p-4 rounded-t-xl flex justify-between items-center border-b border-gray-700">
+                    <span id="fileName" class="font-mono text-lg"></span>
+                    <button id="copyButton" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 ease-in-out transform hover:scale-105 active:scale-95 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span id="copyButtonText">Copy Code</span>
+                    </button>
+                </div>
+                <pre class="code-area p-6 rounded-b-xl overflow-auto text-sm sm:text-base" style="max-height: 50vh;"><code id="codeBlock" class="language-c"></code></pre>
+            </div>
+
+            <!-- Result Viewer -->
+            <div class="mt-6 relative rounded-xl shadow-2xl">
+                <div class="bg-gray-800 text-white p-4 rounded-t-xl border-b border-gray-700">
+                    <h2 class="font-mono text-lg">Sample Result</h2>
+                </div>
+                <pre class="code-area p-6 rounded-b-xl overflow-auto text-sm sm:text-base" style="max-height: 30vh;"><code id="resultBlock"></code></pre>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- PrismJS for syntax highlighting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+    <script>
+        const cppFiles = {
+            "Q1.cpp": `//program to print all natural numbers from 1 to n.
+
+#include <stdio.h>
+
+int main()
+{
+    int i,n;
+    printf ("Enter the number: ");
+    scanf ("%d", &n);
+
+    printf ("All the natural numbers are:\\n");
+
+    for (i=1; i<=n; i++)
+    {
+        printf ("%d\\n", i);
+    }
+
+    return 0;
+}`,
+            "Q2.cpp": `//program to print all natural numbers from 1 to n in reverse.
+
+#include <stdio.h>
+
+int main()
+{
+    int i,n;
+    printf ("Enter the number: ");
+    scanf ("%d", &n);
+
+    printf ("The reverse of all natural numbers are:\\n");
+
+    for (i=n; i>=1; i--)
+    {
+        printf ("%d\\n", i);
+    }
+
+    return 0;
+}`,
+            "Q3.cpp": `//program to print alphabets from a to z.
+
+#include <stdio.h>
+
+int main()
+{
+    char i;
+    printf ("All the alphabets from a to z are:\\n");
+    
+    i='a';
+    while(i<='z')
+    {
+        printf ("%c\\n",i);
+        i++;
+    }
+    
+    return 0;
+}`,
+            "Q4.cpp": `//program to print all even number from 1 to 100.
+
+#include <stdio.h>
+int main()
+{
+    int i;
+    printf ("All the even numbers from 1 to 100 are:\\n");
+    
+    i=1;
+    while(i<=100)
+    {
+        if(i%2==0)
+        printf("%d\\n", i);
+        i++;
+    }
+    
+    return 0;
+}`,
+            "Q5.cpp": `//program to write all the odd numbers from 1 to 100.
+
+#include <stdio.h>
+
+int main()
+{
+    int i;
+    printf("All the odd numbers from 1 to 100 are:\\n");
+    i=1;
+    
+    do
+    {
+        if(i%2!=0)
+        printf ("%d\\n", i);
+        i++;
+    }
+    
+    while (i<=100);
+    printf("Done");
+    
+    return 0;
+}`,
+            "Q6.cpp": `// program to find the sum of all natural no's between 1 to n.
+
+#include <stdio.h>
+
+int main()
+ {
+    int i,n, sum=0;
+    printf("Enter a number: ");
+    scanf("%d", &n);
+    
+    printf("The natural numbers are: ");
+    
+    for (i=1; i<=n; i++)
+    
+     {
+       printf("%d",i);
+       sum=sum+i;
+     }
+     {
+        printf("\\nThe sum is: %d", sum);
+     }
+    
+    return 0;
+ }`,
+            "Q7.cpp": `// program to find the sum of all odd no's between 1 to n.
+
+#include <stdio.h>
+
+int main()
+ {
+    int i,n, sum=0;
+    printf("Enter a number: ");
+    scanf("%d", &n);
+    
+    printf("The odd numbers are: ");
+    
+    for (i=1; i<=n; i++)
+    
+    {
+       if(i%2!=0)	
+    
+    {
+       printf("%d",i);
+       sum=sum+i;
+    }
+    
+    }
+        printf("\\nThe sum is: %d", sum);
+
+    
+return 0;
+ }`,
+            "Q8.cpp": `//program to print multipliction table for any number.
+
+#include <stdio.h>
+
+int main()
+{
+    int i,n;
+    printf("Enter a number to get its multiplication table: ");
+    scanf("%d", &n);
+    
+    printf ("The Multiplication table is:\\n");
+    
+    i=1;
+
+    while(i<=10)
+    {
+        printf("%d * %d = %d\\n",i, n, i*n);
+        i++;
+    }
+    
+return 0;
+}`,
+            "Q9.cpp": `// program to count the numbers of digit in a number.
+
+#include <stdio.h>
+
+int main()
+{
+    int n, count=0;
+    printf("Enter a number to count its digits: ");
+    scanf("%d", &n);
+    
+    
+    if (n==0)
+    {
+        count = 1;
+    }
+    
+        else
+        {
+            while (n!=0)
+        {
+            n=n/10;
+            count++;
+        }
+        
+    }
+        
+        printf("Number of digits: %d\\n",count);
+        
+        return 0;
+    
+}`,
+            "Q10.cpp": `// program to find the first and last digit of a number.
+#include <stdio.h>
+int main()
+{
+    int n, first, last;
+    printf ("Enter a number: ");
+    scanf ("%d", &n);
+    
+    last = n % 10;
+    
+    first = n;
+    while (first >= 10)
+    {
+        first = first / 10;
+    }
+    
+    printf ("The first digit is: %d",first);
+    printf ("\\nThe last digit is: %d",last);
+    
+    return 0;
+}`,
+            "Q11.cpp": `// program to find the sum of the first and last digit of a number.
+#include <stdio.h>
+int main()
+{
+	int n, first, last;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	last = n % 10;
+	first = n;
+	while (first >= 10)
+	{
+		first = first / 10;
+	}
+	
+	printf ("The first digit is: %d",first);
+    printf ("\\nThe last digit is: %d",last);
+    printf ("\\nThe sum of first and last digit is: %d",first + last);
+	
+	return 0;
+}`,
+            "Q12.cpp": `// program to swap the first and last digit of a number.
+#include <stdio.h>
+int main()
+{
+	int n, first, last, temp;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	last = n % 10;
+	
+	first = n;
+	while (first >= 10)
+	{
+		first = first / 10;
+	}
+	
+	printf ("The first digit is: %d",first);
+    printf ("\\nThe last digit is: %d",last);
+    
+    temp = first;
+	first = last;
+	last = temp;
+	printf ("\\nNumber after swapping: First = %d , Last = %d",first, last);
+	
+	return 0;
+}`,
+            "Q13.cpp": `//program to calculate the sum of digits in a number.
+#include <stdio.h>
+int main()
+{
+	int i,n,sum;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	sum = 0;
+	
+	while(n != 0)
+	{
+        i = n % 10;    // extract last digit
+        sum = sum + i; // add to sum
+        n = n / 10;    // remove last digit
+    }
+	
+	printf ("The sum is: %d", sum);
+	
+	return 0;
+}`,
+            "Q14.cpp": `// program to print reverse of input.
+
+#include <stdio.h>
+int main()
+{
+	int i,n,reverse;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	reverse = 0;
+	
+	while(n != 0)
+	{
+        i = n % 10;    
+        reverse = reverse*10 + i; 
+        n = n / 10;    
+    }
+
+	printf ("The reverse is: %d", reverse);
+	
+	return 0;
+}`,
+            "Q15.cpp": `// program to check palindrome number.
+#include <stdio.h>
+int main()
+{
+	int i, n, rev, original;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	original = n;
+	rev = 0;
+	
+	while (n != 0)
+	{
+		i = n % 10;
+		rev = rev*10+i;
+		n = n / 10;
+	}
+	
+	if (rev==original)
+	{
+		printf ("It is a palindrome number.");
+	}
+	else
+	{
+		printf ("It is not a palindrome number");
+	}
+	
+	return 0;
+}`,
+            "Q16.cpp": `// program to enter a no and print it in words.
+#include <stdio.h>
+
+int main() {
+    int n, rev = 0, d;
+    printf("Enter a number: ");
+    scanf("%d", &n);
+
+    while (n != 0) {
+        d = n % 10;
+        rev = rev * 10 + d;
+        n = n / 10;
+    }
+
+    while (rev != 0) {
+        d = rev % 10;
+        switch (d) {
+            case 0: printf("zero "); break;
+            case 1: printf("one "); break;
+            case 2: printf("two "); break;
+            case 3: printf("three "); break;
+            case 4: printf("four "); break;
+            case 5: printf("five "); break;
+            case 6: printf("six "); break;
+            case 7: printf("seven "); break;
+            case 8: printf("eight "); break;
+            case 9: printf("nine "); break;
+        }
+        rev = rev / 10;
+    }
+
+    return 0;
+}`,
+            "Q17.cpp": `//program to print all factors of a number.
+#include <stdio.h>
+
+int main() {
+    int n, i;
+    printf("Enter a number: ");
+    scanf("%d", &n);
+
+    printf("Factors of %d are: ", n);
+    
+    for (i = 1; i <= n; i++) {
+        if (n % i == 0) {
+            printf("%d ", i);
+        }
+    }
+
+    return 0;
+}`,
+            "Q18.cpp": `// program to factorial of a number.
+#include <stdio.h>
+int main()
+{
+	int i,n;
+	long long fact = 1;
+	
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	if (n<0) {
+		printf ("factorial is not possible for negative numbers");
+	}
+	else{
+		for (i=1; i<=n; i++)
+		{ 
+			fact = fact*i;
+		}
+		
+		printf ("Factorial of %d = %lld\\n",n, fact);
+	}
+	
+return 0;	
+}`,
+            "Q19.cpp": `//program to check whether a number is prime number or not.
+#include <stdio.h>
+int main ()
+{
+	int i, n, count=0;
+	printf ("Enter a number: ");
+	scanf ("%d", &n);
+	
+	for (i=1; i<=n; i++)
+	{
+		if (n%i==0)
+		count++;
+	}
+	if (count==2)
+	    printf ("It is a prime no.");
+	else{
+		printf ("It is not a prime no.");
+    }
+
+return 0;	
+}`,
+            "Q20.cpp": `//program to print all the prime numbers from 1 to n.
+#include <stdio.h>
+
+int main() {
+    int n, i, j, count;
+
+    printf("Enter a number: ");
+    scanf("%d", &n);
+
+    printf("Prime numbers from 1 to %d are: ", n);
+
+    for (i = 2; i <= n; i++) {
+        count = 0;
+        for (j = 1; j <= i; j++) {
+            if (i % j == 0) {
+                count++;
+            }
+        }
+        if (count == 2) {
+            printf("%d ", i);
+        }
+    }
+
+    return 0;
+}`,
+            "Q21.cpp": `//program to find the sum of all the prime no from 1 to n.
+#include <stdio.h>
+
+int main() {
+    int n, i, j, count, sum = 0;
+
+    printf("Enter a number: ");
+    scanf("%d", &n);
+
+    for (i = 2; i <= n; i++) {
+        count = 0;
+        for (j = 1; j <= i; j++) {
+            if (i % j == 0) {
+                count++;
+            }
+        }
+        if (count == 2) {   // i is prime
+            sum += i;
+        }
+    }
+
+    printf("Sum of all prime numbers from 1 to %d = %d\\n", n, sum);
+
+    return 0;
+}`
+        };
+
+        const results = {
+            "Q1.cpp": `Enter the number: 10
+All the natural numbers are:
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10`,
+            "Q2.cpp": `Enter the number: 10
+The reverse of all natural numbers are:
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1`,
+            "Q3.cpp": `All the alphabets from a to z are:
+a
+b
+c
+...
+z`,
+            "Q4.cpp": `All the even numbers from 1 to 100 are:
+2
+4
+6
+...
+100`,
+            "Q5.cpp": `All the odd numbers from 1 to 100 are:
+1
+3
+5
+...
+99
+Done`,
+            "Q6.cpp": `Enter a number: 10
+The natural numbers are: 12345678910
+The sum is: 55`,
+            "Q7.cpp": `Enter a number: 15
+The odd numbers are: 13579111315
+The sum is: 64`,
+            "Q8.cpp": `Enter a number to get its multiplication table: 5
+The Multiplication table is:
+1 * 5 = 5
+2 * 5 = 10
+...
+10 * 5 = 50`,
+            "Q9.cpp": `Enter a number to count its digits: 12345
+Number of digits: 5`,
+            "Q10.cpp": `Enter a number: 98765
+The first digit is: 9
+The last digit is: 5`,
+            "Q11.cpp": `Enter a number: 12345
+The first digit is: 1
+The last digit is: 5
+The sum of first and last digit is: 6`,
+            "Q12.cpp": `Enter a number: 12345
+The first digit is: 1
+The last digit is: 5
+Number after swapping: First = 5 , Last = 1`,
+            "Q13.cpp": `Enter a number: 12345
+The sum is: 15`,
+            "Q14.cpp": `Enter a number: 12345
+The reverse is: 54321`,
+            "Q15.cpp": `Enter a number: 12321
+It is a palindrome number.`,
+            "Q16.cpp": `Enter a number: 153
+one five three `,
+            "Q17.cpp": `Enter a number: 12
+Factors of 12 are: 1 2 3 4 6 12 `,
+            "Q18.cpp": `Enter a number: 5
+Factorial of 5 = 120`,
+            "Q19.cpp": `Enter a number: 7
+It is a prime no.`,
+            "Q20.cpp": `Enter a number: 20
+Prime numbers from 1 to 20 are: 2 3 5 7 11 13 17 19 `,
+            "Q21.cpp": `Enter a number: 20
+Sum of all prime numbers from 1 to 20 = 77`
+        };
+
+        const fileSelector = document.getElementById('fileSelector');
+        const codeBlock = document.getElementById('codeBlock');
+        const resultBlock = document.getElementById('resultBlock');
+        const fileNameDisplay = document.getElementById('fileName');
+        const copyButton = document.getElementById('copyButton');
+        const copyButtonText = document.getElementById('copyButtonText');
+
+        // Populate the dropdown
+        for (const fileName in cppFiles) {
+            const option = document.createElement('option');
+            option.value = fileName;
+            option.textContent = fileName;
+            fileSelector.appendChild(option);
+        }
+
+        // Function to update the code view
+        function updateCodeView() {
+            const selectedFile = fileSelector.value;
+            const code = cppFiles[selectedFile];
+            const result = results[selectedFile];
+            
+            codeBlock.textContent = code;
+            resultBlock.textContent = result;
+            fileNameDisplay.textContent = selectedFile;
+
+            // Apply syntax highlighting with Prism
+            Prism.highlightElement(codeBlock);
+        }
+
+        // Event listener for dropdown change
+        fileSelector.addEventListener('change', updateCodeView);
+
+        // Event listener for copy button
+        copyButton.addEventListener('click', () => {
+            const textToCopy = codeBlock.textContent;
+            
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                copyButtonText.textContent = 'Copied!';
+                copyButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                copyButton.classList.add('bg-green-600');
+
+                setTimeout(() => {
+                    copyButtonText.textContent = 'Copy Code';
+                    copyButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                    copyButton.classList.remove('bg-green-600');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                copyButtonText.textContent = 'Error';
+                 setTimeout(() => {
+                    copyButtonText.textContent = 'Copy Code';
+                }, 2000);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        });
+
+        // Initial load
+        updateCodeView();
+    </script>
+</body>
+</html>
+
